@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ohodnotit objednávku</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        h1 {
+            color: #333;
+        }
+        
+        .back-btn {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+        
+        .back-btn:hover {
+            background: #764ba2;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        select, input[type="range"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .rating-group {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .rating-group h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .star-rating {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .star-rating input[type="range"] {
+            flex: 1;
+        }
+        
+        .star-value {
+            font-size: 24px;
+            color: #f39c12;
+            min-width: 100px;
+            text-align: center;
+        }
+        
+        .golden-star-checkbox {
+            background: linear-gradient(135deg, #f39c12 0%, #f1c40f 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .golden-star-checkbox label {
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        
+        .golden-star-checkbox input[type="checkbox"] {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⭐ Ohodnotit objednávku</h1>
+            <a href="/customer" class="back-btn">← Zpět</a>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <form method="POST" action="/rate">
+            <div class="form-group">
+                <label for="restaurant_id">🍕 Vyberte restauraci:</label>
+                <select name="restaurant_id" id="restaurant_id" required>
+                    <option value="">-- Vyberte restauraci --</option>
+                    {% for restaurant in restaurants %}
+                    <option value="{{ restaurant.id }}">{{ restaurant.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="courier_id">🚴 Vyberte kurýra:</label>
+                <select name="courier_id" id="courier_id" required>
+                    <option value="">-- Vyberte kurýra --</option>
+                    {% for courier in couriers %}
+                    <option value="{{ courier.id }}">{{ courier.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="rating-group">
+                <h3>📊 Hodnocení restaurace</h3>
+                <div class="star-rating">
+                    <input type="range" name="restaurant_rating" id="restaurant_rating" 
+                           min="1" max="5" value="3" required>
+                    <div class="star-value" id="restaurant_value">⭐ 3 / 5</div>
+                </div>
+            </div>
+            
+            <div class="rating-group">
+                <h3>🚴 Hodnocení kurýra</h3>
+                <div class="star-rating">
+                    <input type="range" name="courier_rating" id="courier_rating" 
+                           min="1" max="5" value="3" required>
+                    <div class="star-value" id="courier_value">⭐ 3 / 5</div>
+                </div>
+            </div>
+            
+            <div class="rating-group">
+                <h3>🍔 Hodnocení jídla</h3>
+                
+                <label>🌡️ Teplota:</label>
+                <div class="star-rating">
+                    <input type="range" name="food_temperature" id="food_temperature" 
+                           min="1" max="5" value="3" required>
+                    <div class="star-value" id="temp_value">⭐ 3 / 5</div>
+                </div>
+                
+                <label style="margin-top: 15px;">✨ Čerstvost:</label>
+                <div class="star-rating">
+                    <input type="range" name="food_freshness" id="food_freshness" 
+                           min="1" max="5" value="3" required>
+                    <div class="star-value" id="fresh_value">⭐ 3 / 5</div>
+                </div>
+            </div>
+            
+            <div class="golden-star-checkbox">
+                <label>
+                    <input type="checkbox" name="golden_star" value="1">
+                    <span>⭐ Označit jako GOLDEN STAR (oblíbená restaurace)</span>
+                </label>
+            </div>
+            
+            <button type="submit" class="submit-btn">✅ Odeslat hodnocení</button>
+        </form>
+    </div>
+    
+    <script>
+        // Interaktivní zobrazení hodnot slideru
+        const restaurant_rating = document.getElementById('restaurant_rating');
+        const restaurant_value = document.getElementById('restaurant_value');
+        restaurant_rating.addEventListener('input', function() {
+            restaurant_value.textContent = '⭐ ' + this.value + ' / 5';
+        });
+        
+        const courier_rating = document.getElementById('courier_rating');
+        const courier_value = document.getElementById('courier_value');
+        courier_rating.addEventListener('input', function() {
+            courier_value.textContent = '⭐ ' + this.value + ' / 5';
+        });
+        
+        const food_temperature = document.getElementById('food_temperature');
+        const temp_value = document.getElementById('temp_value');
+        food_temperature.addEventListener('input', function() {
+            temp_value.textContent = '⭐ ' + this.value + ' / 5';
+        });
+        
+        const food_freshness = document.getElementById('food_freshness');
+        const fresh_value = document.getElementById('fresh_value');
+        food_freshness.addEventListener('input', function() {
+            fresh_value.textContent = '⭐ ' + this.value + ' / 5';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zákazník - Menu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        h1 {
+            color: #333;
+        }
+        
+        .back-btn {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+        
+        .back-btn:hover {
+            background: #764ba2;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .card {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #eee;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .rating {
+            color: #f39c12;
+            font-size: 18px;
+            margin: 10px 0;
+        }
+        
+        .golden-star {
+            background: linear-gradient(135deg, #f39c12 0%, #f1c40f 100%);
+            border-color: #f39c12;
+        }
+        
+        .info-text {
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👤 Zákaník - Menu</h1>
+            <a href="/" class="back-btn">← Zpět na hlavní menu</a>
+        </div>
+        
+        <div class="section">
+            <h2>🍕 Restaurace</h2>
+            <div style="margin-bottom: 20px;">
+                <a href="/rate" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-block; font-weight: bold;">
+                    ⭐ Ohodnotit objednávku
+                </a>
+                <a href="/top3" style="background: #f39c12; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-block; font-weight: bold; margin-left: 10px;">
+                    🏆 TOP 3 Restaurace
+                </a>
+            </div>
+            <div class="card-grid">
+                {% for restaurant in restaurants %}
+                <div class="card {% if restaurant.is_golden_star %}golden-star{% endif %}">
+                    <h3>{{ restaurant.name }}</h3>
+                    {% if restaurant.is_golden_star %}
+                    <div style="font-size: 24px;">⭐ GOLDEN STAR</div>
+                    {% endif %}
+                    <div class="rating">
+                        {% if restaurant.total_ratings > 0 %}
+                            ⭐ {{ "%.1f"|format(restaurant.average_rating) }} / 5.0
+                        {% else %}
+                            ⭐ Zatím nehodnoceno
+                        {% endif %}
+                    </div>
+                    <p class="info-text">Počet hodnocení: {{ restaurant.total_ratings }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>🚴 Kurýři</h2>
+            <div class="card-grid">
+                {% for courier in couriers %}
+                <div class="card">
+                    <h3>{{ courier.name }}</h3>
+                    <div class="rating">
+                        {% if courier.total_ratings > 0 %}
+                            ⭐ {{ "%.1f"|format(courier.average_rating) }} / 5.0
+                        {% else %}
+                            ⭐ Zatím nehodnoceno
+                        {% endif %}
+                    </div>
+                    <p class="info-text">Počet hodnocení: {{ courier.total_ratings }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>
